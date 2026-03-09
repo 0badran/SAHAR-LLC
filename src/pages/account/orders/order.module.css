@@ -1,0 +1,11 @@
+@keyframes order-dot-shift {
+	0% {
+		background-color: #f6f6f6;
+	}
+	50% {
+		background-color: #56aebf;
+	}
+	100% {
+		background-color: #56aebf;
+	}
+}

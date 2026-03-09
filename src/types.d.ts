@@ -1,61 +1,71 @@
 export type ResponseResult<T> = {
 	code: number;
-	success: boolean;
-	data?: T;
-	message?: string;
+	status: boolean;
+	data: T;
+	message: string;
 };
 
 export type RequestAppInit = {
 	route: string;
 	isFormData?: boolean;
 	isDownload?: boolean;
-	isToken?: boolean;
+	tokenRequire?: boolean;
 } & RequestInit;
 
 export type Role = "teacher" | "student" | "parent";
 
 export interface Profile {
+	id: number;
 	name: string;
 	email: string;
-	image: string | null;
-	stage: string;
-	grade: string;
-	classroom: string;
-
-	personal_info: {
-		national_id: string;
-		student_code: string;
-		email: string;
-		phone: string;
-		religion: string;
-		birth_date: string;
-		status: string;
-	};
-
-	academic_info: {
-		classroom_number: string | null;
-		school_transfers: string | null;
-		school_fees: number;
-		payment_receipt_number: string | null;
-		payment_date: string | null;
-		payment_amount: number | null;
-	};
-
-	parent_info: {
-		father_name: string;
-		father_phone: string;
-		father_national_id: string;
-		father_job: string;
-		father_address: string;
-		mother_name: string;
-		mother_phone: string;
-		mother_national_id: string;
-		mother_job: string;
-	};
-
-	address_info: {
-		father_address: string;
-		mother_address: string | null;
-		guardian_address: string;
-	};
+	mobile: string;
+	image?: string | null;
+	cart_count: number;
+	unread_notifications_count: number;
+	points: number;
 }
+
+export type Product = {
+	id: number;
+	name: string;
+	image: string;
+	price: number;
+	offer_price: number | null;
+	points_value: number;
+	size: string;
+	seo: Seo;
+	is_most_sold: boolean;
+};
+
+interface CartProduct {
+	id: number;
+	name: string;
+	category: string | null;
+	image: string;
+	price: string;
+	offer_price: string;
+	discount_percentage: number;
+}
+
+export interface CartItem {
+	id: number;
+	quantity: number;
+	price: number;
+	subtotal: number;
+	is_donation: boolean;
+	product: CartProduct;
+}
+
+export interface Seo {
+	slug: string;
+	meta_title: string | null;
+	meta_description: string | null;
+	meta_keywords: string | null;
+}
+
+type Pagination = {
+	current_page: number;
+	per_page: number;
+	total: number;
+	total_pages: number;
+};
