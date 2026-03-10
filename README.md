@@ -1,39 +1,73 @@
-# ReactJS Boilerplate (Vite + TypeScript)
+# Sahar Frontend
 
-A ready-to-start React boilerplate built with Vite, TypeScript, and a modern UI/data stack.
+A React + Vite frontend project for the Sahar website.
 
-## What's inside
+## Overview
 
-- React 19 + Vite
+This project includes:
+
+- Public pages (home, products, blog, contact, about, policies)
+- Account and auth related UI
+- Cart and checkout flow
+- Arabic and English localization
+- Reusable shared UI components
+
+## Tech Stack
+
+- React 19
 - TypeScript
-- Tailwind CSS v4 + tailwind-merge + tw-animate-css
-- Radix UI primitives
+- Vite
+- Tailwind CSS v4
 - React Router v7
-- TanStack Query + devtools
-- Theme handling via next-themes
-- Icons via lucide-react
-- ESLint for linting
+- i18next + react-i18next
+- TanStack Query
+- Radix UI
 
-## Getting started
+## Getting Started
+
+Requirements:
+
+- Node.js 18+ (recommended)
+- npm
+
+Install dependencies and run the app:
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Scripts
+The app runs locally on the URL printed by Vite (usually `http://localhost:5173`).
 
-- `npm run dev` start the dev server
-- `npm run build` typecheck and build for production
-- `npm run preview` preview the production build
-- `npm run lint` run ESLint
+## Available Scripts
 
-## Project structure
+- `npm run dev`: Start development server
+- `npm run build`: Type-check and create production build
+- `npm run preview`: Preview production build locally
+- `npm run lint`: Run ESLint checks
 
-- `src/` application source
-- `public/` static assets
-- `index.html` Vite entry
+## Project Structure
 
-## Notes
+```text
+src/
+	components/    Reusable feature components
+	contexts/      Global state providers (auth, cart, settings)
+	data/          Static/local data
+	helpers/       Utility helpers
+	hooks/         Custom React hooks
+	i18n/          Localization files and setup
+	pages/         Route-level pages
+public/
+	images/        Static images
+	fonts/         Static fonts
+```
 
-- Replace branding and content inside `src/` to fit your app.
+## Build
+
+To generate production files:
+
+```bash
+npm run build
+```
+
+Build output is generated in the `dist/` folder.
