@@ -109,7 +109,7 @@ export default function ProductDetails() {
 		offer_price: product?.offer_price,
 	};
 	const sizeOptions = product?.sizes || [];
-	const activeSize = selectedSize ?? initialSize ?? null;
+	const activeSize = selectedSize ?? initialSize;
 	const cartItem = cart?.items?.find(
 		(item) => item?.product?.id === product?.id,
 	);
@@ -260,7 +260,7 @@ export default function ProductDetails() {
 						</p>
 						<div className="flex gap-3 w-full">
 							{sizeOptions.map((option) => {
-								const isSelected = option.id === selectedSize?.id;
+								const isSelected = option.id === activeSize?.id;
 								return (
 									<Button
 										key={option.size}

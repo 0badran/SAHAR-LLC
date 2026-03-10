@@ -70,7 +70,7 @@ export default function ProductCard({ item }: { item: Product }) {
 					<span>{formatSizeLabel(item?.size)}</span>
 				</div>
 				{/* Title */}
-				<h3 className="font-bold text-lg">{item?.name}</h3>
+				<h3 className="font-bold text-lg line-clamp-1">{item?.name}</h3>
 
 				{/* Price */}
 				<div className="font-extrabold text-xl flex items-center gap-2">
