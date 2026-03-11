@@ -681,6 +681,12 @@
 				"confirm": "Confirm deletion",
 				"deleting": "Deleting..."
 			}
+		},
+		"changeMobile": {
+			"dialog": {
+				"title": "Verify new mobile number",
+				"description": "Enter the verification code sent to your new mobile number to confirm the change."
+			}
 		}
 	},
 	"accountSidebar": {
