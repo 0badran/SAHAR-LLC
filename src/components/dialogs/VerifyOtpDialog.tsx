@@ -1,6 +1,6 @@
 import { toastError, toastSuccess } from "@/helpers";
 import fetchHelper from "@/helpers/fetch-helper";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
@@ -21,6 +21,21 @@ interface DataSent {
 	temp_token: string;
 }
 
+interface VerifyOtpDialogProps {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	mobile: string;
+	onOtpVerified?: (data: DataSent) => void;
+	verifyRoute?: string;
+	verifyTokenRequire?: boolean;
+	verifyPayloadBuilder?: (params: {
+		mobile: string;
+		code: string;
+	}) => Record<string, string>;
+	title?: string;
+	description?: string;
+}
+
 const RequiredIcon = () => <span className="text-destructive">*</span>;
 
 export default function VerifyOtpDialog({
@@ -28,12 +43,12 @@ export default function VerifyOtpDialog({
 	onOpenChange,
 	mobile,
 	onOtpVerified,
-}: {
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
-	mobile: string;
-	onOtpVerified?: (data: DataSent) => void;
-}) {
+	verifyRoute = "/verify-otp",
+	verifyTokenRequire = false,
+	verifyPayloadBuilder,
+	title,
+	description,
+}: VerifyOtpDialogProps) {
 	const { t } = useTranslation();
 	const {
 		register,
@@ -43,20 +58,23 @@ export default function VerifyOtpDialog({
 	} = useForm<{ code: string }>({
 		defaultValues: { code: "" },
 	});
-	const [resendCooldown, setResendCooldown] = useState(0);
+	const [resendCooldown, setResendCooldown] = useState(60);
+	const qc = useQueryClient();
 
 	const apiMutation = useMutation({
-		mutationFn: (data: { mobile: string; code: string }) =>
+		mutationFn: (data: Record<string, string>) =>
 			fetchHelper<DataSent>({
-				route: "/verify-otp",
+				route: verifyRoute,
 				method: "POST",
 				body: JSON.stringify(data),
+				tokenRequire: verifyTokenRequire,
 			}),
 		onSuccess: (res) => {
 			toastSuccess(res.message);
 			onOtpVerified?.(res.data);
 			reset({ code: "" });
 			onOpenChange(false);
+			qc.invalidateQueries({ queryKey: ["/get-profile"] });
 		},
 		onError: (error) => toastError(error.message),
 	});
@@ -98,11 +116,16 @@ export default function VerifyOtpDialog({
 
 	const onSubmit: SubmitHandler<{ code: string }> = (values) => {
 		if (!mobile.trim()) {
-			toastError("Mobile number is missing.");
-			return;
+			throw "Mobile number is missing.";
 		}
 
-		apiMutation.mutate({ mobile, code: values.code });
+		const payload = verifyPayloadBuilder?.({ mobile, code: values.code }) ?? {
+			mobile,
+			code: values.code,
+		};
+		console.log({ payload });
+
+		apiMutation.mutate(payload);
 	};
 
 	const onResendOtp = () => {
@@ -111,8 +134,7 @@ export default function VerifyOtpDialog({
 		}
 
 		if (!mobile.trim()) {
-			toastError("Mobile number is missing.");
-			return;
+			throw "Mobile number is missing.";
 		}
 
 		resendOtpMutation.mutate({ mobile });
@@ -127,7 +149,7 @@ export default function VerifyOtpDialog({
 				<DialogHeader className="mb-6">
 					<div className="flex items-center justify-between">
 						<DialogTitle className="text-start text-xl font-bold text-primary flex items-center gap-2">
-							{t("authDialog.otp.title")}
+							{title ?? t("authDialog.otp.title")}
 						</DialogTitle>
 
 						<DialogClose asChild>
@@ -138,7 +160,7 @@ export default function VerifyOtpDialog({
 						</DialogClose>
 					</div>
 					<DialogDescription className="text-sm text-gray mt-2 text-start">
-						{t("authDialog.otp.description")}
+						{description ?? t("authDialog.otp.description")}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -170,9 +192,11 @@ export default function VerifyOtpDialog({
 
 					<Button
 						type="submit"
+						disabled={apiMutation.isPending}
 						className="h-13 w-full rounded-full bg-black-cu text-xs font-extrabold hover:bg-black-cu/90 mt-6"
 					>
 						{t("authDialog.otp.submit")}
+						{apiMutation.isPending && "..."}
 					</Button>
 
 					<Button
